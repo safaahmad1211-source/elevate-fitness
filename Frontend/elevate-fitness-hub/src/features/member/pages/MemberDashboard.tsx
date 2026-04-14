@@ -61,7 +61,8 @@ const tooltipStyle = {
 
 export default function MemberDashboard() {
   const { data: profile, isLoading: loadingProfile } = useMemberProfileSummaryQuery();
-  const memberId = profile?.id;
+  const memberId =
+    typeof profile?.id === "number" ? profile.id : undefined;
   const { data: membership, isLoading: loadingMembership } = useActiveMembershipQuery(memberId);
   const { data: progressRaw, isLoading: loadingProgress } = useProgressEntriesQuery(memberId);
   const weekStart = useStartOfWeekIsoDate();
@@ -161,9 +162,8 @@ export default function MemberDashboard() {
             </div>
             <div className="flex items-center gap-2 text-sm">
               <span
-                className={`font-semibold ${
-                  weightChange !== null && weightChange < 0 ? "text-success" : "text-muted-foreground"
-                }`}
+                className={`font-semibold ${weightChange !== null && weightChange < 0 ? "text-success" : "text-muted-foreground"
+                  }`}
               >
                 {loadingProgress ? "..." : totalWeightLossLabel}
               </span>
@@ -320,9 +320,8 @@ export default function MemberDashboard() {
             {notifications.map((n, i) => (
               <div
                 key={i}
-                className={`flex items-center justify-between p-3 rounded-lg transition-colors ${
-                  n.unread ? "bg-primary/4 hover:bg-primary/6" : "hover:bg-secondary/30"
-                }`}
+                className={`flex items-center justify-between p-3 rounded-lg transition-colors ${n.unread ? "bg-primary/4 hover:bg-primary/6" : "hover:bg-secondary/30"
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   {n.unread && <div className="w-1.5 h-1.5 rounded-full bg-primary shrink-0" />}

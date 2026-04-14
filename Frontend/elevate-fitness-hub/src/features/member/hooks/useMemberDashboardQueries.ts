@@ -21,49 +21,65 @@ export function useStartOfWeekIsoDate() {
 
 export function useMemberProfileSummaryQuery() {
   const userId = useMemberDashboardUserId();
+
   return useQuery({
-    queryKey: queryKeys.member.profileSummary(userId ?? ""),
+    queryKey: queryKeys.member.profileSummary(String(userId ?? "")),
     queryFn: async () => {
-      const { data, error } = await memberData.fetchMemberProfileSummary(userId!);
+      const { data, error } = await memberData.fetchMemberProfileSummary(
+        String(userId!)
+      );
       if (error) throw error;
       return data;
     },
-    enabled: !!userId,
+    enabled: userId !== null,
   });
 }
 
-export function useActiveMembershipQuery(memberId: string | undefined) {
+export function useActiveMembershipQuery(memberId: number | undefined) {
   return useQuery({
-    queryKey: queryKeys.member.activeMembership(memberId ?? ""),
+    queryKey: queryKeys.member.activeMembership(String(memberId ?? "")),
     queryFn: async () => {
-      const { data, error } = await memberData.fetchActiveMembership(memberId!);
+      const { data, error } = await memberData.fetchActiveMembership(
+        String(memberId!)
+      );
       if (error) throw error;
       return data;
     },
-    enabled: !!memberId,
+    enabled: memberId !== undefined,
   });
 }
 
-export function useProgressEntriesQuery(memberId: string | undefined) {
+export function useProgressEntriesQuery(memberId: number | undefined) {
   return useQuery({
-    queryKey: queryKeys.member.progressEntries(memberId ?? ""),
+    queryKey: queryKeys.member.progressEntries(String(memberId ?? "")),
     queryFn: async () => {
-      const { data, error } = await memberData.fetchProgressEntries(memberId!);
+      const { data, error } = await memberData.fetchProgressEntries(
+        String(memberId!)
+      );
       if (error) throw error;
       return data;
     },
-    enabled: !!memberId,
+    enabled: memberId !== undefined,
   });
 }
 
-export function useWeeklyWorkoutLogsQuery(memberId: string | undefined, weekStartIsoDate: string) {
+export function useWeeklyWorkoutLogsQuery(
+  memberId: number | undefined,
+  weekStartIsoDate: string
+) {
   return useQuery({
-    queryKey: queryKeys.member.weeklyWorkouts(memberId ?? "", weekStartIsoDate),
+    queryKey: queryKeys.member.weeklyWorkouts(
+      String(memberId ?? ""),
+      weekStartIsoDate
+    ),
     queryFn: async () => {
-      const { data, error } = await memberData.fetchWeeklyWorkoutLogs(memberId!, weekStartIsoDate);
+      const { data, error } = await memberData.fetchWeeklyWorkoutLogs(
+        String(memberId!),
+        weekStartIsoDate
+      );
       if (error) throw error;
       return data;
     },
-    enabled: !!memberId && !!weekStartIsoDate,
+    enabled: memberId !== undefined && !!weekStartIsoDate,
   });
 }

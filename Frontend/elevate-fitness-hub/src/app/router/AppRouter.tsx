@@ -36,7 +36,7 @@ import TrainerProgress from "@/features/trainer/pages/TrainerProgress";
 import TrainerMessages from "@/features/trainer/pages/TrainerMessages";
 
 import AdminDashboard from "@/features/admin/pages/AdminDashboard";
-import AdminMembers from "@/features/admin/pages/AdminMembers";
+import AdminMembers from "@/features/admin/members/pages/AdminMembers";
 import AdminTrainers from "@/features/admin/pages/AdminTrainers";
 import AdminPlans from "@/features/admin/pages/AdminPlans";
 import AdminClasses from "@/features/admin/pages/AdminClasses";

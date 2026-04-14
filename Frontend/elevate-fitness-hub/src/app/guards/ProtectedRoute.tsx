@@ -1,34 +1,24 @@
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import type { AppRole } from "@/lib/auth/redirects";
-import { Loader2 } from "lucide-react";
+import { getRoleRedirect } from "@/lib/auth/redirects";
+import type { AppRole } from "@/lib/auth/types";
 
-interface ProtectedRouteProps {
-  allowedRoles: AppRole[];
-}
+type ProtectedRouteProps = {
+  allowedRoles?: AppRole[];
+};
 
-export default function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
-  const { user, role, loading } = useAuth();
+export default function ProtectedRoute({
+  allowedRoles,
+}: ProtectedRouteProps) {
+  const { user, token, role, isAuthenticated } = useAuth();
+  const location = useLocation();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 animate-spin text-primary" />
-          <p className="text-sm text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
+  if (!isAuthenticated || !token || !user) {
+    return <Navigate to="/login" replace state={{ from: location }} />;
   }
 
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (role && !allowedRoles.includes(role)) {
-    // Redirect to their correct portal
-    const redirect = role === "admin" ? "/admin" : role === "trainer" ? "/trainer" : "/member";
-    return <Navigate to={redirect} replace />;
+  if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(role ?? user.role)) {
+    return <Navigate to={getRoleRedirect(role ?? user.role)} replace />;
   }
 
   return <Outlet />;

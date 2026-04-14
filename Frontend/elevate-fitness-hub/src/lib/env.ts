@@ -8,4 +8,5 @@ const fallbackAnonKey =
 export const env = {
   supabaseUrl: import.meta.env.VITE_SUPABASE_URL || fallbackUrl,
   supabaseAnonKey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY || fallbackAnonKey,
+  laravelApiBaseUrl: import.meta.env.VITE_LARAVEL_API_BASE_URL || "http://127.0.0.1:8000/api",
 } as const;

@@ -1,6 +1,6 @@
-import type { Database } from "@/integrations/supabase/types";
+// src/lib/auth/redirects.ts
 
-export type AppRole = Database["public"]["Enums"]["app_role"];
+import type { AppRole } from "./types";
 
 export function getRoleRedirect(role: AppRole): string {
   switch (role) {
@@ -9,7 +9,6 @@ export function getRoleRedirect(role: AppRole): string {
     case "trainer":
       return "/trainer";
     case "member":
-      return "/member";
     default:
       return "/member";
   }

@@ -1,11 +1,22 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dumbbell, ArrowRight, Eye, EyeOff, User, Mail, Shield, CheckCircle2 } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import {
+  Dumbbell,
+  ArrowRight,
+  Eye,
+  EyeOff,
+  User,
+  Mail,
+  Shield,
+  CheckCircle2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
 const benefits = [
   "7-day free trial, no credit card required",
@@ -15,13 +26,31 @@ const benefits = [
 ];
 
 const signupSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required").max(80, "First name must be 80 characters or less"),
-  lastName: z.string().trim().max(80, "Last name must be 80 characters or less").optional(),
-  email: z.string().trim().min(1, "Email is required").email("Enter a valid email address").max(255, "Email must be 255 characters or less"),
-  password: z.string().min(8, "Password must be at least 8 characters").max(72, "Password must be 72 characters or less"),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required")
+    .max(80, "First name must be 80 characters or less"),
+  lastName: z
+    .string()
+    .trim()
+    .max(80, "Last name must be 80 characters or less")
+    .optional(),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email is required")
+    .email("Enter a valid email address")
+    .max(255, "Email must be 255 characters or less"),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .max(72, "Password must be 72 characters or less"),
 });
 
-type FieldErrors = Partial<Record<"firstName" | "lastName" | "email" | "password", string>>;
+type FieldErrors = Partial<
+  Record<"firstName" | "lastName" | "email" | "password", string>
+>;
 
 export default function SignupPage() {
   const [firstName, setFirstName] = useState("");
@@ -33,7 +62,6 @@ export default function SignupPage() {
   const [error, setError] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [successMessage, setSuccessMessage] = useState("");
-  const { signUp } = useAuth();
   const navigate = useNavigate();
 
   const isSuccess = useMemo(() => successMessage.length > 0, [successMessage]);
@@ -52,13 +80,14 @@ export default function SignupPage() {
 
     if (!result.success) {
       const nextFieldErrors: FieldErrors = {};
+
       for (const issue of result.error.issues) {
         const key = issue.path[0] as keyof FieldErrors;
         if (key && !nextFieldErrors[key]) {
           nextFieldErrors[key] = issue.message;
         }
       }
-      console.error("[Signup] Validation failed:", nextFieldErrors);
+
       setFieldErrors(nextFieldErrors);
       setError("Please fix the highlighted fields and try again.");
       return;
@@ -68,45 +97,59 @@ export default function SignupPage() {
 
     try {
       const payload = result.data;
-      console.log("[Signup] Attempting signup for:", payload.email);
+      const fullName = [payload.firstName, payload.lastName ?? ""]
+        .join(" ")
+        .trim();
 
-      const { error: signUpError, requiresEmailConfirmation } = await signUp(
-        payload.email,
-        payload.password,
-        payload.firstName,
-        payload.lastName ?? "",
+      await axios.post(`${API_BASE_URL}/register`, {
+        name: fullName,
+        email: payload.email,
+        password: payload.password,
+      });
+
+      setSuccessMessage(
+        "Account created successfully. Redirecting to login..."
       );
 
-      if (signUpError) {
-        console.error("[Signup] Error:", signUpError);
-        const friendlyError = signUpError.toLowerCase().includes("rate limit")
-          ? "Too many signup attempts were made recently. Please wait a minute and try again."
-          : signUpError;
-        setError(friendlyError);
-        return;
+      window.setTimeout(() => {
+        navigate("/login", { replace: true });
+      }, 1500);
+    } catch (err: any) {
+      const backendErrors = err?.response?.data?.errors;
+
+      if (backendErrors && typeof backendErrors === "object") {
+        const nextFieldErrors: FieldErrors = {
+          firstName: backendErrors.firstName?.[0] || backendErrors.name?.[0],
+          lastName: backendErrors.lastName?.[0],
+          email: backendErrors.email?.[0],
+          password: backendErrors.password?.[0],
+        };
+
+        setFieldErrors(nextFieldErrors);
       }
 
-      const nextMessage = requiresEmailConfirmation
-        ? `Your account was created. Check ${payload.email} for a confirmation link before logging in.`
-        : "Your account was created successfully. Redirecting to login...";
+      const message =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        "Signup failed";
 
-      console.log("[Signup] Success:", { email: payload.email, requiresEmailConfirmation });
-      setSuccessMessage(nextMessage);
-      window.setTimeout(() => navigate("/login", { replace: true }), 1800);
-    } catch (unexpected) {
-      console.error("[Signup] Unexpected error:", unexpected);
-      setError("An unexpected error occurred during signup. Please try again.");
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
-  const getInputClassName = (fieldName: keyof FieldErrors, withLeftIcon = false, withRightIcon = false) =>
+  const getInputClassName = (
+    fieldName: keyof FieldErrors,
+    withLeftIcon = false,
+    withRightIcon = false
+  ) =>
     cn(
       "bg-secondary/50 border-border/50 h-11 text-sm",
       withLeftIcon && "pl-10",
       withRightIcon && "pr-10",
-      fieldErrors[fieldName] && "border-destructive focus-visible:ring-destructive/30",
+      fieldErrors[fieldName] &&
+      "border-destructive focus-visible:ring-destructive/30"
     );
 
   return (
@@ -116,8 +159,12 @@ export default function SignupPage() {
           <div className="w-14 h-14 rounded-2xl bg-accent flex items-center justify-center mx-auto mb-5 shadow-lg shadow-accent/20">
             <Dumbbell className="w-7 h-7 text-accent-foreground" />
           </div>
-          <h1 className="text-2xl font-extrabold font-display">Start Your Transformation</h1>
-          <p className="text-sm text-muted-foreground mt-2">Create your free FitForge account</p>
+          <h1 className="text-2xl font-extrabold font-display">
+            Start Your Transformation
+          </h1>
+          <p className="text-sm text-muted-foreground mt-2">
+            Create your free FitForge account
+          </p>
         </div>
 
         <div className="glass-card p-6">
@@ -127,7 +174,9 @@ export default function SignupPage() {
               <h3 className="font-semibold text-lg mb-2">Account created</h3>
               <p className="text-sm text-muted-foreground">{successMessage}</p>
               <Link to="/login">
-                <Button className="mt-6" variant="outline" type="button">Go to Login</Button>
+                <Button className="mt-6" variant="outline" type="button">
+                  Go to Login
+                </Button>
               </Link>
             </div>
           ) : (
@@ -135,7 +184,10 @@ export default function SignupPage() {
               <div className="mb-5 p-3 rounded-lg bg-success/5 border border-success/10">
                 <div className="space-y-1.5">
                   {benefits.map((benefit, index) => (
-                    <p key={index} className="text-xs text-muted-foreground flex items-center gap-2">
+                    <p
+                      key={index}
+                      className="text-xs text-muted-foreground flex items-center gap-2"
+                    >
                       <CheckCircle2 className="w-3.5 h-3.5 text-success shrink-0" />
                       {benefit}
                     </p>
@@ -145,14 +197,24 @@ export default function SignupPage() {
 
               <form className="space-y-4" onSubmit={handleSubmit} noValidate>
                 {error && (
-                  <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2" aria-live="polite">
-                    <p className="text-xs text-destructive font-medium">{error}</p>
+                  <div
+                    className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2"
+                    aria-live="polite"
+                  >
+                    <p className="text-xs text-destructive font-medium">
+                      {error}
+                    </p>
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="signup-first-name" className="metric-label mb-1.5 block">First Name *</label>
+                    <label
+                      htmlFor="signup-first-name"
+                      className="metric-label mb-1.5 block"
+                    >
+                      First Name *
+                    </label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                       <Input
@@ -166,10 +228,20 @@ export default function SignupPage() {
                         aria-invalid={Boolean(fieldErrors.firstName)}
                       />
                     </div>
-                    {fieldErrors.firstName && <p className="mt-1 text-xs text-destructive">{fieldErrors.firstName}</p>}
+                    {fieldErrors.firstName && (
+                      <p className="mt-1 text-xs text-destructive">
+                        {fieldErrors.firstName}
+                      </p>
+                    )}
                   </div>
+
                   <div>
-                    <label htmlFor="signup-last-name" className="metric-label mb-1.5 block">Last Name</label>
+                    <label
+                      htmlFor="signup-last-name"
+                      className="metric-label mb-1.5 block"
+                    >
+                      Last Name
+                    </label>
                     <Input
                       id="signup-last-name"
                       name="lastName"
@@ -180,11 +252,21 @@ export default function SignupPage() {
                       className={getInputClassName("lastName")}
                       aria-invalid={Boolean(fieldErrors.lastName)}
                     />
-                    {fieldErrors.lastName && <p className="mt-1 text-xs text-destructive">{fieldErrors.lastName}</p>}
+                    {fieldErrors.lastName && (
+                      <p className="mt-1 text-xs text-destructive">
+                        {fieldErrors.lastName}
+                      </p>
+                    )}
                   </div>
                 </div>
+
                 <div>
-                  <label htmlFor="signup-email" className="metric-label mb-1.5 block">Email *</label>
+                  <label
+                    htmlFor="signup-email"
+                    className="metric-label mb-1.5 block"
+                  >
+                    Email *
+                  </label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
@@ -199,10 +281,20 @@ export default function SignupPage() {
                       aria-invalid={Boolean(fieldErrors.email)}
                     />
                   </div>
-                  {fieldErrors.email && <p className="mt-1 text-xs text-destructive">{fieldErrors.email}</p>}
+                  {fieldErrors.email && (
+                    <p className="mt-1 text-xs text-destructive">
+                      {fieldErrors.email}
+                    </p>
+                  )}
                 </div>
+
                 <div>
-                  <label htmlFor="signup-password" className="metric-label mb-1.5 block">Password *</label>
+                  <label
+                    htmlFor="signup-password"
+                    className="metric-label mb-1.5 block"
+                  >
+                    Password *
+                  </label>
                   <div className="relative">
                     <Shield className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <Input
@@ -216,19 +308,42 @@ export default function SignupPage() {
                       className={getInputClassName("password", true, true)}
                       aria-invalid={Boolean(fieldErrors.password)}
                     />
-                    <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
                     </button>
                   </div>
-                  {fieldErrors.password && <p className="mt-1 text-xs text-destructive">{fieldErrors.password}</p>}
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-xs text-destructive">
+                      {fieldErrors.password}
+                    </p>
+                  )}
                 </div>
 
-                <Button type="submit" disabled={loading} className="w-full h-11 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold shadow-lg shadow-accent/20 gap-2">
-                  {loading ? "Creating account..." : <>Create Free Account <ArrowRight className="w-4 h-4" /></>}
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-11 bg-accent text-accent-foreground hover:bg-accent/90 font-semibold shadow-lg shadow-accent/20 gap-2"
+                >
+                  {loading ? (
+                    "Creating account..."
+                  ) : (
+                    <>
+                      Create Free Account <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
                 </Button>
 
                 <p className="text-2xs text-muted-foreground text-center">
-                  By signing up, you agree to our Terms of Service and Privacy Policy.
+                  By signing up, you agree to our Terms of Service and Privacy
+                  Policy.
                 </p>
               </form>
             </>
@@ -237,7 +352,9 @@ export default function SignupPage() {
 
         <p className="text-center text-sm text-muted-foreground mt-6">
           Already have an account?{" "}
-          <Link to="/login" className="text-primary font-semibold hover:underline">Sign in</Link>
+          <Link to="/login" className="text-primary font-semibold hover:underline">
+            Sign in
+          </Link>
         </p>
       </div>
     </div>
