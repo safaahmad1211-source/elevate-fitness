@@ -1,41 +1,69 @@
-import { supabase } from "@/integrations/supabase/client";
+import type { AuthUser } from "@/lib/auth/types";
+import type { MemberProfileSummary } from "@/features/member/types";
 
-export async function fetchMemberProfileSummary(userId: string) {
-  return supabase
-    .from("profiles")
-    .select("id, first_name, last_name, email, role, avatar_url")
-    .eq("id", userId)
-    .single();
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
+export type MemberDashboardResponse = {
+  user: AuthUser;
+  membership: {
+    status: string;
+    plan_name: string | null;
+    start_date: string | null;
+    end_date: string | null;
+    days_remaining: number;
+    auto_renew: boolean;
+  } | null;
+  progress: {
+    latest_weight: number | null;
+    last_recorded_at: string | null;
+    chart: Array<{
+      date: string;
+      weight: number | null;
+    }>;
+  };
+  workouts: {
+    completed_this_week: number;
+    recent: Array<{
+      id: number;
+      workout_name: string;
+      workout_type: string | null;
+      duration_minutes: number;
+      calories_burned: number | null;
+      completed_at: string;
+    }>;
+  };
+  stats: {
+    total_workouts: number;
+    monthly_calories_burned: number;
+  };
+  nutrition: null;
+};
+
+export async function fetchMemberProfileSummary(
+  user: MemberProfileSummary | null
+): Promise<{ data: MemberProfileSummary | null; error: null }> {
+  return {
+    data: user,
+    error: null,
+  };
 }
 
-export async function fetchActiveMembership(memberId: string) {
-  return supabase
-    .from("memberships")
-    .select(`
-      status,
-      membership_plan:membership_plans (
-        name
-      )
-    `)
-    .eq("member_id", memberId)
-    .eq("status", "active")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-}
+export async function fetchMemberDashboard(
+  token: string
+): Promise<MemberDashboardResponse> {
+  const response = await fetch(`${API_BASE_URL}/member/dashboard`, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
-export async function fetchProgressEntries(memberId: string) {
-  return supabase
-    .from("progress_entries")
-    .select("id, weight, progress_date")
-    .eq("member_id", memberId)
-    .order("progress_date", { ascending: true });
-}
+  const data = await response.json().catch(() => null);
 
-export async function fetchWeeklyWorkoutLogs(memberId: string, weekStartIsoDate: string) {
-  return supabase
-    .from("workout_logs")
-    .select("id, completed_at, member_id")
-    .eq("member_id", memberId)
-    .gte("completed_at", weekStartIsoDate);
+  if (!response.ok) {
+    throw new Error(data?.message || "Failed to load member dashboard.");
+  }
+
+  return data as MemberDashboardResponse;
 }

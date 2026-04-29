@@ -2,6 +2,9 @@ import { Link, Outlet, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { Menu, X, Dumbbell } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
+import { logoutFromLaravel } from "@/features/auth/services/laravelAuthService";
 
 const navLinks = [
   { label: "Home", path: "/" },
@@ -16,6 +19,19 @@ const navLinks = [
 export default function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { isAuthenticated, clearAuth } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logoutFromLaravel();
+    } catch {
+      // ignore backend failure
+    } finally {
+      clearAuth();
+      navigate("/login", { replace: true });
+    }
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -34,11 +50,10 @@ export default function PublicLayout() {
               <Link
                 key={l.path}
                 to={l.path}
-                className={`px-3 py-1.5 text-[13px] font-medium rounded-md transition-all duration-150 ${
-                  location.pathname === l.path
-                    ? "text-foreground bg-secondary"
-                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                }`}
+                className={`px-3 py-1.5 text-[13px] font-medium rounded-md transition-all duration-150 ${location.pathname === l.path
+                  ? "text-foreground bg-secondary"
+                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                  }`}
               >
                 {l.label}
               </Link>
@@ -46,11 +61,28 @@ export default function PublicLayout() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-2">
-            <Link to="/login">
-              <Button variant="ghost" size="sm" className="text-[13px] font-medium">Log In</Button>
-            </Link>
+            {isAuthenticated ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-[13px] font-medium"
+                onClick={handleLogout}
+              >
+                Logout
+              </Button>
+            ) : (
+              <Link to="/login">
+                <Button variant="ghost" size="sm" className="text-[13px] font-medium">
+                  Log In
+                </Button>
+              </Link>
+            )}
+
             <Link to="/signup">
-              <Button size="sm" className="text-[13px] font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20">
+              <Button
+                size="sm"
+                className="text-[13px] font-medium bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
+              >
                 Start Free Trial
               </Button>
             </Link>
@@ -70,21 +102,39 @@ export default function PublicLayout() {
                   key={l.path}
                   to={l.path}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${
-                    location.pathname === l.path
-                      ? "text-foreground bg-secondary"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
+                  className={`px-3 py-2.5 text-sm font-medium rounded-lg transition-colors ${location.pathname === l.path
+                    ? "text-foreground bg-secondary"
+                    : "text-muted-foreground hover:text-foreground"
+                    }`}
                 >
                   {l.label}
                 </Link>
               ))}
               <div className="flex gap-2 mt-3 pt-3 border-t border-border/40">
-                <Link to="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
-                  <Button variant="outline" className="w-full" size="sm">Log In</Button>
-                </Link>
+                {isAuthenticated ? (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    size="sm"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      handleLogout();
+                    }}
+                  >
+                    Logout
+                  </Button>
+                ) : (
+                  <Link to="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
+                    <Button variant="outline" className="w-full" size="sm">
+                      Log In
+                    </Button>
+                  </Link>
+                )}
+
                 <Link to="/signup" className="flex-1" onClick={() => setMobileOpen(false)}>
-                  <Button className="w-full bg-primary text-primary-foreground" size="sm">Start Trial</Button>
+                  <Button className="w-full bg-primary text-primary-foreground" size="sm">
+                    Start Trial
+                  </Button>
                 </Link>
               </div>
             </nav>

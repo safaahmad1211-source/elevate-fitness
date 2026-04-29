@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { logoutFromLaravel } from "@/features/auth/services/laravelAuthService";
 
 interface NavItem {
   label: string;
@@ -38,32 +39,33 @@ export default function PortalLayout({
   const currentLabel =
     navItems.find((i) => i.path === location.pathname)?.label || title;
 
-  const initials = user?.name
-    ? user.name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? "")
-      .join("") || "U"
+  const initials = user
+    ? `${user.first_name?.[0] ?? ""}${user.last_name?.[0] ?? ""}`.toUpperCase() || "U"
     : "U";
 
-  const handleLogout = () => {
-    clearAuth();
-    navigate("/login", { replace: true });
+  const handleLogout = async () => {
+    try {
+      await logoutFromLaravel();
+    } catch {
+      // ignore backend logout failure and still clear local auth
+    } finally {
+      clearAuth();
+      navigate("/login", { replace: true });
+    }
   };
 
   return (
     <div className="min-h-screen flex bg-background">
       <aside
-        className={`hidden lg:flex flex-col border-r border-border/60 bg-sidebar transition-all duration-300 ease-out ${collapsed ? "w-[68px]" : "w-[260px]"
+        className={`hidden lg:flex flex-col h-screen overflow-hidden border-r border-border/60 bg-sidebar transition-all duration-300 ease-out ${collapsed ? "w-[68px]" : "w-[260px]"
           }`}
       >
         <div
-          className={`h-[60px] flex items-center border-b border-sidebar-border ${collapsed ? "justify-center px-2" : "justify-between px-4"
+          className={`h-[60px] flex items-center border-b border-sidebar-border shrink-0 ${collapsed ? "justify-center px-2" : "justify-between px-4"
             }`}
         >
           {!collapsed && (
-            <Link to="/" className="flex items-center gap-2.5">
+            <Link to="/" className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center shrink-0">
                 <Dumbbell className="w-4 h-4 text-primary-foreground" />
               </div>
@@ -72,9 +74,10 @@ export default function PortalLayout({
               </span>
             </Link>
           )}
+
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="p-1.5 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors"
+            className="p-1.5 rounded-md hover:bg-sidebar-accent text-sidebar-foreground/50 hover:text-sidebar-foreground transition-colors shrink-0"
           >
             <ChevronLeft
               className={`w-4 h-4 transition-transform duration-200 ${collapsed ? "rotate-180" : ""
@@ -83,7 +86,7 @@ export default function PortalLayout({
           </button>
         </div>
 
-        <nav className="flex-1 p-2.5 flex flex-col gap-0.5 overflow-y-auto">
+        <nav className="flex-1 min-h-0 p-2.5 flex flex-col gap-0.5 overflow-y-auto">
           {navItems.map((item) => {
             const active = location.pathname === item.path;
 
@@ -92,8 +95,8 @@ export default function PortalLayout({
                 key={item.path}
                 to={item.path}
                 className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 ${active
-                    ? "bg-sidebar-accent text-sidebar-primary"
-                    : "text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/60"
+                  ? "bg-sidebar-accent text-sidebar-primary"
+                  : "text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/60"
                   } ${collapsed ? "justify-center px-2" : ""}`}
                 title={collapsed ? item.label : undefined}
               >
@@ -107,13 +110,15 @@ export default function PortalLayout({
         </nav>
 
         {!collapsed && user && (
-          <div className="px-3 py-2 border-t border-sidebar-border">
+          <div className="shrink-0 px-3 py-2 border-t border-sidebar-border">
             <div className="flex items-center gap-2.5 px-2 py-1.5">
               <div className="w-7 h-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
                 {initials}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-medium truncate">{user.name}</p>
+                <p className="text-xs font-medium truncate">
+                  {`${user.first_name} ${user.last_name}`}
+                </p>
                 <p className="text-[10px] text-muted-foreground truncate capitalize">
                   {user.role}
                 </p>
@@ -122,11 +127,12 @@ export default function PortalLayout({
           </div>
         )}
 
-        <div className="p-2.5 border-t border-sidebar-border">
+        <div className="mt-auto shrink-0 p-2.5 border-t border-sidebar-border">
           <button
             onClick={handleLogout}
             className={`flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] font-medium text-sidebar-foreground/60 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/60 transition-colors w-full ${collapsed ? "justify-center px-2" : ""
               }`}
+            title={collapsed ? "Log Out" : undefined}
           >
             <LogOut className="w-4 h-4 shrink-0" />
             {!collapsed && <span>Log Out</span>}
@@ -140,14 +146,15 @@ export default function PortalLayout({
             className="absolute inset-0 bg-background/80 backdrop-blur-md"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute left-0 top-0 bottom-0 w-[280px] bg-sidebar border-r border-sidebar-border flex flex-col animate-slide-in-left">
-            <div className="h-[60px] flex items-center justify-between px-4 border-b border-sidebar-border">
+          <aside className="absolute left-0 top-0 bottom-0 w-[280px] bg-sidebar border-r border-sidebar-border flex flex-col">
+            <div className="h-[60px] flex items-center justify-between px-4 border-b border-sidebar-border shrink-0">
               <Link to="/" className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
                   <Dumbbell className="w-4 h-4 text-primary-foreground" />
                 </div>
                 <span className="text-sm font-bold font-display">{title}</span>
               </Link>
+
               <button
                 onClick={() => setMobileOpen(false)}
                 className="p-1.5 rounded-md hover:bg-sidebar-accent"
@@ -156,7 +163,7 @@ export default function PortalLayout({
               </button>
             </div>
 
-            <nav className="flex-1 p-2.5 flex flex-col gap-0.5 overflow-y-auto">
+            <nav className="flex-1 min-h-0 p-2.5 flex flex-col gap-0.5 overflow-y-auto">
               {navItems.map((item) => {
                 const active = location.pathname === item.path;
 
@@ -166,8 +173,8 @@ export default function PortalLayout({
                     to={item.path}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-all ${active
-                        ? "bg-sidebar-accent text-sidebar-primary"
-                        : "text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/60"
+                      ? "bg-sidebar-accent text-sidebar-primary"
+                      : "text-sidebar-foreground hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/60"
                       }`}
                   >
                     <span className="shrink-0">{item.icon}</span>
@@ -177,12 +184,15 @@ export default function PortalLayout({
               })}
             </nav>
 
-            <div className="p-2.5 border-t border-sidebar-border">
+            <div className="mt-auto shrink-0 p-2.5 border-t border-sidebar-border">
               <button
-                onClick={handleLogout}
-                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] text-sidebar-foreground/60 hover:text-sidebar-accent-foreground w-full"
+                onClick={async () => {
+                  setMobileOpen(false);
+                  await handleLogout();
+                }}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-sidebar-foreground/60 hover:text-sidebar-accent-foreground hover:bg-sidebar-accent/60 transition-colors w-full"
               >
-                <LogOut className="w-4 h-4" />
+                <LogOut className="w-4 h-4 shrink-0" />
                 <span>Log Out</span>
               </button>
             </div>
@@ -199,6 +209,7 @@ export default function PortalLayout({
             >
               <Menu className="w-5 h-5" />
             </button>
+
             <h1 className="text-base font-semibold font-display truncate">
               {currentLabel}
             </h1>
@@ -212,6 +223,7 @@ export default function PortalLayout({
             >
               <Search className="w-4 h-4" />
             </Button>
+
             <Button
               variant="ghost"
               size="icon"
@@ -220,6 +232,7 @@ export default function PortalLayout({
               <Bell className="w-4 h-4" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" />
             </Button>
+
             <div className="ml-2 w-8 h-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-xs font-bold text-primary">
               {initials}
             </div>

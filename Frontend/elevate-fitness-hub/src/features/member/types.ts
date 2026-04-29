@@ -22,3 +22,12 @@ export type ProgressEntry = {
   weight: number;
   progress_date: string;
 };
+
+export type MemberProfileSummary = {
+  id: number | string;
+  first_name?: string | null;
+  last_name?: string | null;
+  email: string;
+  role?: string | null;
+  avatar_url?: string | null;
+};

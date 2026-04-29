@@ -4,9 +4,11 @@ export type AppRole = "admin" | "trainer" | "member";
 
 export type AuthUser = {
     id: number;
-    name: string;
     email: string;
     role: AppRole;
+    first_name: string;
+    last_name: string;
+    avatar_url?: string | null;
 };
 
 export type AuthContextType = {

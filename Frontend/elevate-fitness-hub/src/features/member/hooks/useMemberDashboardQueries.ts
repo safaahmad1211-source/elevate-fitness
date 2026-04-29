@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { queryKeys } from "@/lib/queryKeys";
 import * as memberData from "../services/memberDataService";
+import type { MemberProfileSummary } from "../types";
 
 export function useMemberDashboardUserId() {
   const { user } = useAuth();
@@ -20,18 +21,36 @@ export function useStartOfWeekIsoDate() {
 }
 
 export function useMemberProfileSummaryQuery() {
-  const userId = useMemberDashboardUserId();
+  const { user } = useAuth();
+
+  const profileUser: MemberProfileSummary | null = user
+    ? {
+      id: user.id,
+      first_name:
+        "first_name" in user
+          ? (user as { first_name?: string | null }).first_name ?? null
+          : null,
+      last_name:
+        "last_name" in user
+          ? (user as { last_name?: string | null }).last_name ?? null
+          : null,
+      email: user.email,
+      role: user.role,
+      avatar_url:
+        "avatar_url" in user
+          ? (user as { avatar_url?: string | null }).avatar_url ?? null
+          : null,
+    }
+    : null;
 
   return useQuery({
-    queryKey: queryKeys.member.profileSummary(String(userId ?? "")),
+    queryKey: queryKeys.member.profileSummary(String(user?.id ?? "")),
     queryFn: async () => {
-      const { data, error } = await memberData.fetchMemberProfileSummary(
-        String(userId!)
-      );
+      const { data, error } = await memberData.fetchMemberProfileSummary(profileUser);
       if (error) throw error;
       return data;
     },
-    enabled: userId !== null,
+    enabled: user !== null,
   });
 }
 

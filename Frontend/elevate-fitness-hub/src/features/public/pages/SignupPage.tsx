@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,8 +14,8 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-const API_BASE_URL = "http://127.0.0.1:8000/api";
+import { ApiError } from "@/lib/api/apiClient";
+import { registerWithLaravel } from "@/features/auth/services/laravelAuthService";
 
 const benefits = [
   "7-day free trial, no credit card required",
@@ -51,6 +50,13 @@ const signupSchema = z.object({
 type FieldErrors = Partial<
   Record<"firstName" | "lastName" | "email" | "password", string>
 >;
+
+type LaravelValidationErrors = {
+  first_name?: string[];
+  last_name?: string[];
+  email?: string[];
+  password?: string[];
+};
 
 export default function SignupPage() {
   const [firstName, setFirstName] = useState("");
@@ -97,43 +103,40 @@ export default function SignupPage() {
 
     try {
       const payload = result.data;
-      const fullName = [payload.firstName, payload.lastName ?? ""]
-        .join(" ")
-        .trim();
 
-      await axios.post(`${API_BASE_URL}/register`, {
-        name: fullName,
+      await registerWithLaravel({
+        firstName: payload.firstName,
+        lastName: payload.lastName,
         email: payload.email,
         password: payload.password,
       });
 
-      setSuccessMessage(
-        "Account created successfully. Redirecting to login..."
-      );
+      setSuccessMessage("Account created successfully. Redirecting to login...");
 
       window.setTimeout(() => {
         navigate("/login", { replace: true });
       }, 1500);
-    } catch (err: any) {
-      const backendErrors = err?.response?.data?.errors;
+    } catch (err: unknown) {
+      if (err instanceof ApiError) {
+        const backendErrors = err.details as LaravelValidationErrors | undefined;
 
-      if (backendErrors && typeof backendErrors === "object") {
-        const nextFieldErrors: FieldErrors = {
-          firstName: backendErrors.firstName?.[0] || backendErrors.name?.[0],
-          lastName: backendErrors.lastName?.[0],
-          email: backendErrors.email?.[0],
-          password: backendErrors.password?.[0],
-        };
+        if (backendErrors && typeof backendErrors === "object") {
+          const nextFieldErrors: FieldErrors = {
+            firstName: backendErrors.first_name?.[0],
+            lastName: backendErrors.last_name?.[0],
+            email: backendErrors.email?.[0],
+            password: backendErrors.password?.[0],
+          };
 
-        setFieldErrors(nextFieldErrors);
+          setFieldErrors(nextFieldErrors);
+        }
+
+        setError(err.message || "Signup failed");
+      } else if (err instanceof Error) {
+        setError(err.message || "Signup failed");
+      } else {
+        setError("Signup failed");
       }
-
-      const message =
-        err?.response?.data?.message ||
-        err?.response?.data?.error ||
-        "Signup failed";
-
-      setError(message);
     } finally {
       setLoading(false);
     }
@@ -221,7 +224,7 @@ export default function SignupPage() {
                         id="signup-first-name"
                         name="firstName"
                         autoComplete="given-name"
-                        placeholder="John"
+                        placeholder="Ali"
                         value={firstName}
                         onChange={(e) => setFirstName(e.target.value)}
                         className={getInputClassName("firstName", true)}
@@ -242,16 +245,19 @@ export default function SignupPage() {
                     >
                       Last Name
                     </label>
-                    <Input
-                      id="signup-last-name"
-                      name="lastName"
-                      autoComplete="family-name"
-                      placeholder="Doe"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      className={getInputClassName("lastName")}
-                      aria-invalid={Boolean(fieldErrors.lastName)}
-                    />
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                      <Input
+                        id="signup-last-name"
+                        name="lastName"
+                        autoComplete="family-name"
+                        placeholder="Badran"
+                        value={lastName}
+                        onChange={(e) => setLastName(e.target.value)}
+                        className={getInputClassName("lastName", true)}
+                        aria-invalid={Boolean(fieldErrors.lastName)}
+                      />
+                    </div>
                     {fieldErrors.lastName && (
                       <p className="mt-1 text-xs text-destructive">
                         {fieldErrors.lastName}
@@ -312,6 +318,7 @@ export default function SignupPage() {
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? (
                         <EyeOff className="w-4 h-4" />
