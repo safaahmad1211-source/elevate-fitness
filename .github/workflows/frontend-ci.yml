@@ -1,17 +1,20 @@
-# Frontend CI (draft)
-
-# Inactive until elevate-fitness exists as a GitHub repository and this workflow
-# is pushed from the repo root. Uses npm because start-elevate-fitness.ps1 and
-# the frontend README use npm; package-lock.json is present.
+# Frontend CI
+#
+# Uses npm because start-elevate-fitness.ps1 and the frontend README use npm,
+# and package-lock.json is the authoritative lockfile.
 
 name: Frontend CI
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "Frontend/elevate-fitness-hub/**"
       - ".github/workflows/frontend-ci.yml"
   pull_request:
+    branches:
+      - main
     paths:
       - "Frontend/elevate-fitness-hub/**"
       - ".github/workflows/frontend-ci.yml"

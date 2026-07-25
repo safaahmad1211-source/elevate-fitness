@@ -28,7 +28,7 @@ Working directory: `Backend/`
 
 PHPStan/Larastan is not a configured first-party tool in this project.
 
-Backend CI stock workflow (`Backend/.github/workflows/tests.yml`) runs on PHP 8.3–8.5 with sqlite extensions and `php artisan test`. Root workflows under `.github/workflows/` are drafts for a future monorepo remote.
+Root workflows under `.github/workflows/` are the product quality gates. The stock Laravel workflows under `Backend/.github/workflows/` are inert, because GitHub only runs workflows from the repository root.
 
 ## Expectations
 

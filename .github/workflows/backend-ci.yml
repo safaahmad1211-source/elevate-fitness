@@ -1,17 +1,21 @@
-# Backend CI (draft)
-
-# Inactive until elevate-fitness exists as a GitHub repository and this workflow
-# is pushed from the repo root. Do not treat Backend/.github stock Laravel
-# workflows as product monorepo CI.
+# Backend CI
+#
+# This is the product workflow for the Laravel API. The stock Laravel workflows
+# under Backend/.github are inert here: GitHub only runs workflows from the
+# repository root .github/workflows directory.
 
 name: Backend CI
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "Backend/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
+    branches:
+      - main
     paths:
       - "Backend/**"
       - ".github/workflows/backend-ci.yml"
