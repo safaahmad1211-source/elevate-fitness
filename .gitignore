@@ -11,6 +11,11 @@
 *.p12
 *.pfx
 
+# Local database dumps must never be versioned: real dumps carry password
+# hashes, sessions, and refresh tokens. Use Laravel seeders or synthetic
+# example data instead (see docs/database.md).
+/Database/data.sql
+
 # PHP / Laravel (Backend)
 Backend/vendor/
 Backend/node_modules/

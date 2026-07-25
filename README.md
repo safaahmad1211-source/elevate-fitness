@@ -66,7 +66,8 @@ elevate-fitness/
 - Default config / `.env.example` orientation: SQLite (`DB_CONNECTION=sqlite`)
 - Tests use in-memory SQLite (`Backend/phpunit.xml`)
 - **Authoritative schema:** `Backend/database/migrations/`
-- `Database/schema.sql`, `data.sql`, and `roles.sql` are legacy Supabase/PostgreSQL dumps and must not be treated as the live schema source
+- `Database/schema.sql` and `roles.sql` are legacy Supabase/PostgreSQL dumps and must not be treated as the live schema source
+- `Database/data.sql` was a real Supabase dump containing credential material; it was purged from history and is now git-ignored. See `docs/database.md` for the approved seed-data alternatives
 
 Typical local init (from `Backend/`):
 

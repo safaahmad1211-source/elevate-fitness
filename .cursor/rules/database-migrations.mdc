@@ -7,6 +7,7 @@ alwaysApply: false
 # Database / migrations
 
 - Authoritative schema: `Backend/database/migrations/**`
+- Never commit a real database dump. `Database/data.sql` is git-ignored because a real dump carries password hashes, sessions, and refresh tokens; use Laravel seeders or fully synthetic example data
 - `Database/*.sql` are legacy Supabase/PostgreSQL dumps — not Laravel truth
 - Do not edit migrations already applied on shared environments
 - Prefer expand → migrate → contract

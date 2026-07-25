@@ -40,12 +40,22 @@ php artisan migrate:status
 | File | Observed role |
 |------|----------------|
 | `Database/schema.sql` | PostgreSQL/Supabase-oriented dump (extensions, `profiles`, classes/bookings-style tables) |
-| `Database/data.sql` | PostgreSQL dump including Supabase `auth.*` data structures |
 | `Database/roles.sql` | Supabase role alterations (`anon`, `authenticated`, etc.) |
 
 These files describe an **older Supabase/PostgreSQL** world. They do **not** match the current Laravel migration tables (`users`, Sanctum `personal_access_tokens`, `members`, `membership_plans`, …).
 
 **Classification:** historical / non-authoritative reference dumps. Do not use them to initialize the Laravel app database unless a future, explicit migration plan says otherwise.
+
+## Removed data dump
+
+`Database/data.sql` previously held a full Supabase dump that included `auth.*` exports: password hashes, sessions, refresh tokens, and one-time tokens. It was purged from every commit and ref before the repository was ever published, and `/Database/data.sql` is now in the root `.gitignore`.
+
+Never re-add a real dump. To supply sample data, use either:
+
+1. **Laravel factories and seeders under `Backend/database/`** — preferred, because they are reviewable and regenerate deterministic data.
+2. **`Database/data.example.sql`** containing only fully synthetic public seed rows.
+
+Any replacement must contain no `auth.*` exports, no password hashes, no access or refresh tokens, no sessions, no one-time tokens, no real user information, and no credentials tied to Supabase or any live environment.
 
 ## Local initialization
 

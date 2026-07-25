@@ -69,7 +69,7 @@ If `VITE_LARAVEL_API_BASE_URL` is unset, code defaults to `http://127.0.0.1:8000
 
 1. Configure `DB_*` in `Backend/.env`
 2. Run `php artisan migrate` from `Backend/`
-3. Do **not** load `Database/schema.sql` / `data.sql` / `roles.sql` as the Laravel schema — those are legacy Supabase dumps
+3. Do **not** load `Database/schema.sql` / `roles.sql` as the Laravel schema — those are legacy Supabase dumps. `Database/data.sql` is git-ignored and must never be re-added; see `docs/database.md`
 
 ## Startup script
 
