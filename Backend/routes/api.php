@@ -1,11 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\Admin\MembershipController;
+use App\Http\Controllers\Api\AdminPlanController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\MemberController;
 use App\Http\Controllers\Api\MemberDashboardController;
-use App\Http\Controllers\Api\AdminPlanController;
-use App\Http\Controllers\Api\Admin\AdminDashboardController;
-use App\Http\Controllers\Api\Admin\MembershipController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 

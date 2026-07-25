@@ -50,7 +50,7 @@ class AdminPlanController extends Controller
         $plan->delete();
 
         return response()->json([
-            'message' => 'Plan deleted successfully'
+            'message' => 'Plan deleted successfully',
         ]);
     }
 }

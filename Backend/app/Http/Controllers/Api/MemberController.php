@@ -9,27 +9,27 @@ use Illuminate\Http\Request;
 class MemberController extends Controller
 {
     public function index(Request $request)
-{
-    $query = Member::query()->latest();
+    {
+        $query = Member::query()->latest();
 
-    if ($request->filled('search')) {
-        $search = $request->string('search')->toString();
+        if ($request->filled('search')) {
+            $search = $request->string('search')->toString();
 
-        $query->where(function ($q) use ($search) {
-            $q->where('full_name', 'like', "%{$search}%")
-              ->orWhere('email', 'like', "%{$search}%")
-              ->orWhere('phone', 'like', "%{$search}%");
-        });
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status') && $request->status !== 'all') {
+            $query->where('status', $request->status);
+        }
+
+        return response()->json(
+            $query->paginate($request->integer('per_page', 10))
+        );
     }
-
-    if ($request->filled('status') && $request->status !== 'all') {
-        $query->where('status', $request->status);
-    }
-
-    return response()->json(
-        $query->paginate($request->integer('per_page', 10))
-    );
-}
 
     public function store(Request $request)
     {
@@ -56,7 +56,7 @@ class MemberController extends Controller
     {
         $validated = $request->validate([
             'full_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:members,email,' . $member->id],
+            'email' => ['required', 'email', 'max:255', 'unique:members,email,'.$member->id],
             'phone' => ['nullable', 'string', 'max:50'],
             'birth_date' => ['nullable', 'date'],
             'gender' => ['nullable', 'string', 'max:50'],

@@ -17,6 +17,6 @@ class Member extends Model
 
     public function user()
     {
-        return $this->belongsTo(\App\Models\User::class, 'email', 'email');
+        return $this->belongsTo(User::class, 'email', 'email');
     }
 }

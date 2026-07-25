@@ -35,21 +35,21 @@ class User extends Authenticatable
 
     public function member()
     {
-        return $this->hasOne(\App\Models\Member::class, 'email', 'email');
+        return $this->hasOne(Member::class, 'email', 'email');
     }
 
     public function membership()
     {
-        return $this->hasOne(\App\Models\Membership::class);
+        return $this->hasOne(Membership::class);
     }
 
     public function workoutLogs()
     {
-        return $this->hasMany(\App\Models\WorkoutLog::class);
+        return $this->hasMany(WorkoutLog::class);
     }
 
     public function progressEntries()
     {
-        return $this->hasMany(\App\Models\ProgressEntry::class);
+        return $this->hasMany(ProgressEntry::class);
     }
 }

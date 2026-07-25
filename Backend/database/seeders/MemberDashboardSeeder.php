@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Membership;
 use App\Models\MembershipPlan;
-use App\Models\WorkoutLog;
 use App\Models\ProgressEntry;
+use App\Models\User;
+use App\Models\WorkoutLog;
 use Illuminate\Database\Seeder;
 
 class MemberDashboardSeeder extends Seeder
