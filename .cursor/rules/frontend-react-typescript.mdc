@@ -6,7 +6,7 @@ alwaysApply: false
 
 # Frontend — React / TypeScript
 
-Real app path: `Frontend/elevate-fitness-hub/**` (ignore empty sibling Frontend scaffolds).
+Real app path: `Frontend/elevate-fitness-hub/**` only.
 
 - Feature ownership under `src/features/<area>/`
 - Shared UI in `src/components`; shared libs in `src/lib`
