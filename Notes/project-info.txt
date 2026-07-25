@@ -1,0 +1,253 @@
+========================
+STATUS BANNER (2026-07-25)
+========================
+
+This file is retained as PROJECT HISTORY / FEATURE CHECKLIST.
+
+CURRENT BACKEND (authoritative):
+- Laravel API in Backend/
+- Laravel Sanctum personal access tokens
+- Authoritative schema: Backend/database/migrations/
+
+CURRENT FRONTEND (authoritative):
+- Frontend/elevate-fitness-hub/ (React + Vite + TypeScript)
+
+OUTDATED / HISTORICAL statements below that say the backend "is Supabase"
+or that Supabase "currently handles" auth/database/storage describe an
+earlier architecture and must not guide new work.
+
+See also:
+- README.md
+- docs/architecture.md
+- docs/authentication.md
+- docs/database.md
+
+========================
+PROJECT OVERVIEW
+========================
+
+Frontend:
+- React (Lovable generated)  [HISTORICAL ORIGIN — still accurate as provenance]
+- Active app path: Frontend/elevate-fitness-hub/  [CURRENT]
+
+Backend:
+- Supabase  [OUTDATED — replaced by Laravel for runtime API/auth]
+- Laravel API (Backend/)  [CURRENT]
+
+========================
+FEATURE CHECKLIST
+========================
+
+Classification guide for checklist items below:
+- Many items remain UI-only or incomplete — treat as PRODUCT BACKLOG / UNCERTAIN
+unless verified against current Backend routes and frontend features.
+- Do not assume a checklist item is implemented end-to-end.
+
+GLOBAL (ALL USERS):
+- navigate using header / sidebar
+- open mobile menu
+- go to different pages
+- logout
+
+========================
+PUBLIC (NOT LOGGED IN)
+========================
+
+HOME (/):
+- go to signup
+- go to trainers page
+- go to contact page
+
+MEMBERSHIP (/membership):
+- choose a plan
+- go to signup
+
+CLASSES (/classes):
+- click book class (UI only)
+
+TRAINERS (/trainers):
+- view trainers
+- go to contact (apply)
+
+NUTRITION (/nutrition):
+- go to signup
+
+SUCCESS STORIES (/success-stories):
+- go to signup
+
+CONTACT (/contact):
+- fill contact form
+- click send (no real backend)
+
+LOGIN (/login):
+- login with email/password
+- go to signup
+- go to forgot password
+
+SIGNUP (/signup):
+- create account
+- go to login
+
+FORGOT PASSWORD:
+- request reset email
+  [UNCERTAIN / LIKELY BROKEN — frontend calls API; Backend/routes/api.php has no /forgot-password]
+
+RESET PASSWORD:
+- set new password
+  [UNCERTAIN]
+
+========================
+MEMBER (AFTER LOGIN)
+========================
+
+DASHBOARD:
+- navigate to classes/workouts/meals/progress
+- open notifications (read only)
+
+MEMBERSHIP:
+- change plan
+- cancel membership
+
+CLASSES:
+- book class
+- cancel booking
+
+WORKOUT:
+- view workout plan
+
+MEALS:
+- view meal plan
+
+PROGRESS:
+- log progress entry
+- upload progress photo
+
+MESSAGES:
+- send message (UI only)
+
+BILLING:
+- update payment method
+- download invoice
+
+SETTINGS:
+- update profile
+- change password
+- upload avatar
+- revoke session
+
+========================
+TRAINER
+========================
+
+DASHBOARD:
+- view stats
+- go to messages
+- view clients
+
+CLIENTS:
+- view client details
+
+WORKOUTS:
+- create plan
+- edit plan
+
+MEALS:
+- create plan
+- edit plan
+
+PROGRESS:
+- add note
+
+MESSAGES:
+- send message
+
+========================
+ADMIN
+========================
+
+DASHBOARD:
+- export data
+- generate report
+
+MEMBERS:
+- add member
+- search members
+- edit member
+- paginate
+
+TRAINERS:
+- add trainer
+- search trainers
+- edit trainer
+
+PLANS:
+- create plan
+- edit plan
+- deactivate plan
+
+CLASSES:
+- create class
+- edit class
+- search classes
+
+BOOKINGS:
+- search bookings
+- check-in user
+
+WORKOUTS:
+- create plan
+- copy plan
+
+MEALS:
+- create plan
+- copy plan
+
+PAYMENTS:
+- export CSV
+- search payments
+
+CRM:
+- add lead
+- search leads
+- create workflow
+
+ANALYTICS:
+- export data
+- view charts
+
+CHECK-IN:
+- manual check-in
+- scan QR
+
+BRANCHES:
+- add branch
+- edit branch
+
+NOTIFICATIONS:
+- send announcement
+
+REPORTS:
+- download reports
+
+AUDIT:
+- export logs
+- search logs
+- paginate
+
+ROLES:
+- create role
+- edit role
+
+========================
+NOTES
+========================
+
+- Many features are UI only (no backend logic yet)  [STILL LARGELY CURRENT as a caution]
+- Supabase currently handles:  [OUTDATED]
+  - auth
+  - database
+  - storage
+
+Goal (HISTORICAL → PARTIALLY DONE):
+- move to React frontend + Laravel backend  [CURRENT STATE: largely done for auth/API]
+- keep PostgreSQL  [UNCERTAIN — local Laravel example defaults to sqlite; production DB not asserted here]

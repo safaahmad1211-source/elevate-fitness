@@ -1,0 +1,73 @@
+# =============================================================================
+# Elevate Fitness — root monorepo .gitignore
+# =============================================================================
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# PHP / Laravel (Backend)
+Backend/vendor/
+Backend/node_modules/
+Backend/public/build/
+Backend/public/hot
+Backend/public/storage
+Backend/storage/*.key
+Backend/storage/pail
+Backend/storage/logs/*
+!Backend/storage/logs/.gitignore
+Backend/storage/framework/cache/*
+!Backend/storage/framework/cache/.gitignore
+Backend/storage/framework/sessions/*
+!Backend/storage/framework/sessions/.gitignore
+Backend/storage/framework/views/*
+!Backend/storage/framework/views/.gitignore
+Backend/storage/framework/testing/*
+!Backend/storage/framework/testing/.gitignore
+Backend/bootstrap/cache/*.php
+Backend/database/*.sqlite
+Backend/database/*.sqlite-*
+Backend/.phpunit.cache/
+Backend/.phpunit.result.cache
+Backend/auth.json
+Backend/_ide_helper.php
+
+# Node / frontend application
+node_modules/
+Frontend/elevate-fitness-hub/node_modules/
+Frontend/elevate-fitness-hub/dist/
+Frontend/elevate-fitness-hub/dist-ssr/
+Frontend/elevate-fitness-hub/coverage/
+Frontend/elevate-fitness-hub/playwright-report/
+Frontend/elevate-fitness-hub/test-results/
+Frontend/elevate-fitness-hub/.vite/
+Frontend/elevate-fitness-hub/*.tsbuildinfo
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Temporary / build / cache
+tmp/
+temp/
+.cache/
+coverage/
+
+# Nested Git metadata must never be committed into a root monorepo
+**/.git/
+**/.git.*/
+.git.pending-archive-*/
+.git.desktop-archived-*/
