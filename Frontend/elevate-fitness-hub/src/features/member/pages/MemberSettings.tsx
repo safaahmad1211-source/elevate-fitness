@@ -1,10 +1,18 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { User, Bell, Shield, Palette, Save, Camera } from "lucide-react";
 
+type SettingsTab = "profile" | "notifications" | "security";
+
+const settingsTabs: { key: SettingsTab; label: string; icon: ReactNode }[] = [
+  { key: "profile", label: "Profile", icon: <User className="w-3.5 h-3.5" /> },
+  { key: "notifications", label: "Notifications", icon: <Bell className="w-3.5 h-3.5" /> },
+  { key: "security", label: "Security", icon: <Shield className="w-3.5 h-3.5" /> },
+];
+
 export default function MemberSettings() {
-  const [tab, setTab] = useState<"profile" | "notifications" | "security">("profile");
+  const [tab, setTab] = useState<SettingsTab>("profile");
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -12,12 +20,8 @@ export default function MemberSettings() {
 
       {/* Tabs */}
       <div className="flex gap-1 p-1 bg-secondary/30 rounded-lg w-fit">
-        {[
-          { key: "profile", label: "Profile", icon: <User className="w-3.5 h-3.5" /> },
-          { key: "notifications", label: "Notifications", icon: <Bell className="w-3.5 h-3.5" /> },
-          { key: "security", label: "Security", icon: <Shield className="w-3.5 h-3.5" /> },
-        ].map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key as any)} className={`flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors ${tab === t.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
+        {settingsTabs.map((t) => (
+          <button key={t.key} onClick={() => setTab(t.key)} className={`flex items-center gap-1.5 px-4 py-2 rounded-md text-sm font-medium transition-colors ${tab === t.key ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
             {t.icon} {t.label}
           </button>
         ))}
