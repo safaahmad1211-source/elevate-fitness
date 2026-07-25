@@ -6,6 +6,9 @@
 name: Frontend CI
 
 on:
+  # Manual runs matter because a push that creates a branch does not evaluate
+  # paths filters, so the gates cannot otherwise run on a fresh branch.
+  workflow_dispatch:
   push:
     branches:
       - main
