@@ -1,0 +1,19 @@
+---
+description: React/TypeScript standards for the Elevate Fitness SPA
+globs: Frontend/elevate-fitness-hub/**
+alwaysApply: false
+---
+
+# Frontend — React / TypeScript
+
+Real app path: `Frontend/elevate-fitness-hub/**` (ignore empty sibling Frontend scaffolds).
+
+- Feature ownership under `src/features/<area>/`
+- Shared UI in `src/components`; shared libs in `src/lib`
+- Auth state lives in `AuthContext` (`token`/`user` in localStorage; bearer to Laravel)
+- Respect `isInitializing` in guards and navigation
+- Effects must cancel on unmount; never log the bearer token
+- Prefer accessible queries in tests; keep keyboard/label semantics
+- Validate with: `npm run lint`, `npm run test`, `npm run build`
+- No `typecheck` script exists today — do not invent CI steps that assume one without adding the script
+- Package manager default: npm (`package-lock.json`); do not delete Bun locks without approval

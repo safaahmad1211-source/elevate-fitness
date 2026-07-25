@@ -1,0 +1,27 @@
+---
+description: Core Elevate Fitness engineering rules for all agents
+alwaysApply: true
+---
+
+# Elevate Fitness — engineering core
+
+## Real paths
+
+- Frontend app: `Frontend/elevate-fitness-hub/` only
+- Backend API: `Backend/`
+- Authoritative migrations: `Backend/database/migrations/`
+- Do not put product code in empty `Frontend/app|features|hooks|layouts|lib` scaffolds
+
+## Working rules
+
+- Preserve existing behavior unless the task explicitly changes it
+- Inspect surrounding code before editing
+- Make focused diffs; no unrelated refactors or drive-by renames
+- Do not claim tests/lint/build passed unless the exact command was run
+- Never print or commit secrets (`.env`, tokens, keys)
+- Do not run destructive Git operations (`git init`, delete `.git`, remote changes, commit/push) without explicit user approval
+- Prefer npm for the product frontend unless an approved decision says otherwise
+
+## Validation summary
+
+When finishing work, report exact commands and outcomes (passed / failed / pre-existing / unavailable).

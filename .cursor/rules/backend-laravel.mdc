@@ -1,0 +1,17 @@
+---
+description: Laravel backend conventions for Elevate Fitness
+globs: Backend/**/*.php
+alwaysApply: false
+---
+
+# Backend — Laravel
+
+- Thin controllers; Form Requests for validation; policies for authorization
+- API Resources for response shaping when returning models
+- Use transactions for multi-step writes
+- Avoid N+1 queries; eager load deliberately
+- Never edit deployed/shared migrations — add a new migration
+- Feature-test API changes with `php artisan test` / `composer test`
+- Format with Pint: `vendor/bin/pint --test` (from `Backend/`)
+- PHPStan/Larastan is not configured in this repo — do not invent a config casually
+- Do not log credentials or Sanctum tokens

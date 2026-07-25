@@ -1,0 +1,22 @@
+---
+description: Security and accessibility baseline
+alwaysApply: true
+---
+
+# Security and accessibility
+
+## Security
+
+- Enforce backend authorization (policies/middleware) for privileged routes
+- Avoid over-exposing model fields in API responses
+- Protect tokens: localStorage bearer tokens must never be logged or committed
+- No secrets in source, docs, or chat; examples use placeholders only
+- Safe logging: no passwords, tokens, or `.env` contents
+
+## Accessibility
+
+- Prefer semantic HTML
+- Keyboard operability for interactive controls
+- Visible focus where the design system allows
+- Label form fields
+- In tests, prefer `getByRole` / `getByLabelText` over brittle selectors

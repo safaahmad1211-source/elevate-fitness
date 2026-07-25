@@ -1,0 +1,16 @@
+---
+description: Migration and SQL dump safety rules
+globs: Backend/database/migrations/**,Database/**
+alwaysApply: false
+---
+
+# Database / migrations
+
+- Authoritative schema: `Backend/database/migrations/**`
+- `Database/*.sql` are legacy Supabase/PostgreSQL dumps — not Laravel truth
+- Do not edit migrations already applied on shared environments
+- Prefer expand → migrate → contract
+- Consider existing rows before NOT NULL / unique / FK changes
+- Index deliberately; document why
+- Be honest about `down()` rollback limits
+- Never load legacy dumps into the Laravel DB without an explicit approved plan
