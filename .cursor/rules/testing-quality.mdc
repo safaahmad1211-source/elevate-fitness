@@ -10,7 +10,7 @@ alwaysApply: true
 - Backend: prefer feature tests around API routes
 - Cover failure paths (auth 401/403 vs network/5xx is the reference)
 - Exact commands:
-  - Frontend: `npm run test`, `npm run lint`, `npm run build` (from `Frontend/elevate-fitness-hub`)
+  - Frontend: `npm run typecheck`, `npm run test`, `npm run lint`, `npm run build` (from `Frontend/elevate-fitness-hub`)
   - Backend: `composer test`, `vendor/bin/pint --test` (from `Backend`)
 - Do not skip or `|| true` required quality gates
 - Report pre-existing failures separately from regressions you introduced

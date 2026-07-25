@@ -180,11 +180,12 @@ npm run test
 ### Frontend
 
 ```powershell
+npm run typecheck
 npm run lint
 npm run build
 ```
 
-There is **no** `typecheck` script in `package.json`. Project references live in `tsconfig.json`; an unverified option is `npx tsc -b`. Prefer documenting results after running the command.
+`npm run typecheck` runs `tsc -b` across the `tsconfig.app.json` / `tsconfig.node.json` project references.
 
 ### Backend
 

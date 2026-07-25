@@ -8,10 +8,11 @@ Working directory: `Frontend/elevate-fitness-hub/`
 |---------|---------|
 | `npm run test` | Vitest once (`vitest run`) |
 | `npm run test:watch` | Vitest watch mode |
+| `npm run typecheck` | TypeScript project-reference build (`tsc -b`) |
 | `npm run lint` | ESLint |
 | `npm run build` | Production Vite build |
 
-There is no `typecheck` npm script. Auth persistence coverage lives in `src/contexts/AuthContext.test.tsx`.
+`typecheck` uses `tsc -b` because the app is split across `tsconfig.app.json` and `tsconfig.node.json` project references. Auth persistence coverage lives in `src/contexts/AuthContext.test.tsx`.
 
 Playwright is installed (`@playwright/test`) but is **not** part of the initial root CI draft because reliable headless E2E needs stable services and environment assumptions.
 

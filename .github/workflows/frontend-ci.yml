@@ -41,6 +41,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
       - name: Lint
         run: npm run lint
 
@@ -50,5 +53,4 @@ jobs:
       - name: Production build
         run: npm run build
 
-      # No npm run typecheck script exists in package.json — intentionally omitted.
       # Playwright E2E omitted until services and env can run reliably in CI.

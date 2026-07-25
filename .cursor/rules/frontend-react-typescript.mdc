@@ -14,6 +14,5 @@ Real app path: `Frontend/elevate-fitness-hub/**` only.
 - Respect `isInitializing` in guards and navigation
 - Effects must cancel on unmount; never log the bearer token
 - Prefer accessible queries in tests; keep keyboard/label semantics
-- Validate with: `npm run lint`, `npm run test`, `npm run build`
-- No `typecheck` script exists today — do not invent CI steps that assume one without adding the script
+- Validate with: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`
 - Package manager default: npm (`package-lock.json`); do not delete Bun locks without approval
