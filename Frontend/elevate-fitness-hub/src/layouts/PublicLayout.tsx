@@ -19,7 +19,7 @@ const navLinks = [
 export default function PublicLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-  const { isAuthenticated, clearAuth } = useAuth();
+  const { isAuthenticated, isInitializing, clearAuth } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -32,6 +32,47 @@ export default function PublicLayout() {
       navigate("/login", { replace: true });
     }
   };
+
+  const authControls = isInitializing ? (
+    <div className="h-8 w-[4.5rem]" aria-hidden="true" />
+  ) : isAuthenticated ? (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="text-[13px] font-medium"
+      onClick={handleLogout}
+    >
+      Logout
+    </Button>
+  ) : (
+    <Link to="/login">
+      <Button variant="ghost" size="sm" className="text-[13px] font-medium">
+        Log In
+      </Button>
+    </Link>
+  );
+
+  const mobileAuthControls = isInitializing ? (
+    <div className="h-9 flex-1" aria-hidden="true" />
+  ) : isAuthenticated ? (
+    <Button
+      variant="outline"
+      className="w-full"
+      size="sm"
+      onClick={() => {
+        setMobileOpen(false);
+        handleLogout();
+      }}
+    >
+      Logout
+    </Button>
+  ) : (
+    <Link to="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
+      <Button variant="outline" className="w-full" size="sm">
+        Log In
+      </Button>
+    </Link>
+  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -61,22 +102,7 @@ export default function PublicLayout() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-2">
-            {isAuthenticated ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-[13px] font-medium"
-                onClick={handleLogout}
-              >
-                Logout
-              </Button>
-            ) : (
-              <Link to="/login">
-                <Button variant="ghost" size="sm" className="text-[13px] font-medium">
-                  Log In
-                </Button>
-              </Link>
-            )}
+            {authControls}
 
             <Link to="/signup">
               <Button
@@ -111,25 +137,7 @@ export default function PublicLayout() {
                 </Link>
               ))}
               <div className="flex gap-2 mt-3 pt-3 border-t border-border/40">
-                {isAuthenticated ? (
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    size="sm"
-                    onClick={() => {
-                      setMobileOpen(false);
-                      handleLogout();
-                    }}
-                  >
-                    Logout
-                  </Button>
-                ) : (
-                  <Link to="/login" className="flex-1" onClick={() => setMobileOpen(false)}>
-                    <Button variant="outline" className="w-full" size="sm">
-                      Log In
-                    </Button>
-                  </Link>
-                )}
+                {mobileAuthControls}
 
                 <Link to="/signup" className="flex-1" onClick={() => setMobileOpen(false)}>
                   <Button className="w-full bg-primary text-primary-foreground" size="sm">

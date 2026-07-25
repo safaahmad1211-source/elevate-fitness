@@ -93,8 +93,7 @@ export function useWeeklyWorkoutLogsQuery(
     ),
     queryFn: async () => {
       const { data, error } = await memberData.fetchWeeklyWorkoutLogs(
-        String(memberId!),
-        weekStartIsoDate
+        String(memberId!)
       );
       if (error) throw error;
       return data;

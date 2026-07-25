@@ -1,7 +1,6 @@
 import type { AuthUser } from "@/lib/auth/types";
 import type { MemberProfileSummary } from "@/features/member/types";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+import { laravelAuthedRequest } from "@/lib/api/laravelClient";
 
 export type MemberDashboardResponse = {
   user: AuthUser;
@@ -51,19 +50,28 @@ export async function fetchMemberProfileSummary(
 export async function fetchMemberDashboard(
   token: string
 ): Promise<MemberDashboardResponse> {
-  const response = await fetch(`${API_BASE_URL}/member/dashboard`, {
-    method: "GET",
-    headers: {
-      Accept: "application/json",
-      Authorization: `Bearer ${token}`,
-    },
+  return laravelAuthedRequest<MemberDashboardResponse>("/member/dashboard", {
+    token,
   });
+}
 
-  const data = await response.json().catch(() => null);
+export async function fetchActiveMembership(_memberId?: number | string) {
+  return {
+    data: null,
+    error: null,
+  };
+}
 
-  if (!response.ok) {
-    throw new Error(data?.message || "Failed to load member dashboard.");
-  }
+export async function fetchProgressEntries(_memberId?: number | string) {
+  return {
+    data: [],
+    error: null,
+  };
+}
 
-  return data as MemberDashboardResponse;
+export async function fetchWeeklyWorkoutLogs(_memberId?: number | string) {
+  return {
+    data: [],
+    error: null,
+  };
 }

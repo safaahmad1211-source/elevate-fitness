@@ -39,6 +39,7 @@ import AdminDashboard from "@/features/admin/pages/AdminDashboard";
 import AdminMembers from "@/features/admin/members/pages/AdminMembers";
 import AdminTrainers from "@/features/admin/pages/AdminTrainers";
 import AdminPlans from "@/features/admin/pages/AdminPlans";
+import AdminMemberships from "@/features/admin/memberships/pages/AdminMemberships";
 import AdminClasses from "@/features/admin/pages/AdminClasses";
 import AdminBookings from "@/features/admin/pages/AdminBookings";
 import AdminWorkouts from "@/features/admin/pages/AdminWorkouts";
@@ -103,6 +104,7 @@ export function AppRouter() {
           <Route path="/admin/members" element={<AdminMembers />} />
           <Route path="/admin/trainers" element={<AdminTrainers />} />
           <Route path="/admin/plans" element={<AdminPlans />} />
+          <Route path="/admin/memberships" element={<AdminMemberships />} />
           <Route path="/admin/classes" element={<AdminClasses />} />
           <Route path="/admin/bookings" element={<AdminBookings />} />
           <Route path="/admin/workouts" element={<AdminWorkouts />} />

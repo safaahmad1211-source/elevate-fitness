@@ -9,7 +9,7 @@ import {
   getMembers,
   updateMember,
 } from "../api/membersApi";
-import { filterMembers, getMembersStats } from "../utils/member.utils";
+import { getMembersStats } from "../utils/member.utils";
 import type {
   Member,
   MemberFormData,
@@ -20,13 +20,14 @@ import { initialMemberFormData } from "../types/member.types";
 import { memberFormSchema } from "../types/member.schemas";
 
 export function useMembers() {
-  const pageSize = 5;
+  const pageSize = 10;
   const queryClient = useQueryClient();
 
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<MemberFormErrors>({});
 
   const [search, setSearch] = useState<string>("");
+  const [debouncedSearch, setDebouncedSearch] = useState<string>("");
   const [filterStatus, setFilterStatus] = useState<MemberStatusFilter>("All");
   const [currentPage, setCurrentPage] = useState<number>(1);
 
@@ -37,8 +38,20 @@ export function useMembers() {
   const [deletingMemberId, setDeletingMemberId] = useState<number | null>(null);
 
   const membersQuery = useQuery({
-    queryKey: queryKeys.admin.members.list(),
-    queryFn: getMembers,
+    queryKey: queryKeys.admin.members.list({
+      search: debouncedSearch,
+      status: filterStatus,
+      page: currentPage,
+      perPage: pageSize,
+    }),
+    queryFn: () =>
+      getMembers({
+        search: debouncedSearch,
+        status: filterStatus,
+        page: currentPage,
+        per_page: pageSize,
+      }),
+    placeholderData: (previousData) => previousData,
   });
 
   const createMemberMutation = useMutation({
@@ -72,7 +85,7 @@ export function useMembers() {
     },
   });
 
-  const members = useMemo(() => membersQuery.data ?? [], [membersQuery.data]);
+  const members = useMemo(() => membersQuery.data?.data ?? [], [membersQuery.data?.data]);
 
   const resetFormState = useCallback(() => {
     setFormData(initialMemberFormData);
@@ -217,26 +230,24 @@ export function useMembers() {
     }
   }, [deleteMemberMutation, memberPendingDelete]);
 
-  const filteredMembers = useMemo(
-    () => filterMembers(members, search, filterStatus),
-    [members, search, filterStatus]
-  );
-  const totalFilteredMembers = filteredMembers.length;
-  const totalPages = Math.max(1, Math.ceil(totalFilteredMembers / pageSize));
+  const totalFilteredMembers = membersQuery.data?.total ?? 0;
+  const totalPages = Math.max(1, membersQuery.data?.last_page ?? 1);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 350);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [search]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, filterStatus]);
+  }, [debouncedSearch, filterStatus]);
 
-  useEffect(() => {
-    setCurrentPage((previousPage) => Math.min(previousPage, totalPages));
-  }, [totalPages]);
-
-  const paginatedMembers = useMemo(() => {
-    const startIndex = (currentPage - 1) * pageSize;
-    const endIndex = startIndex + pageSize;
-    return filteredMembers.slice(startIndex, endIndex);
-  }, [currentPage, filteredMembers, pageSize]);
+  const paginatedMembers = members;
 
   const goToPage = useCallback(
     (page: number) => {
@@ -254,9 +265,18 @@ export function useMembers() {
     goToPage(currentPage - 1);
   }, [currentPage, goToPage]);
 
-  const stats = useMemo(() => getMembersStats(members), [members]);
+  const stats = useMemo(
+    () => ({
+      ...getMembersStats(members),
+      totalMembers: totalFilteredMembers,
+    }),
+    [members, totalFilteredMembers]
+  );
 
-  const loading = membersQuery.isLoading;
+  const isInitialTableLoad =
+    membersQuery.isPending && membersQuery.data === undefined;
+  const isTableRefetching =
+    membersQuery.isFetching && membersQuery.data !== undefined;
   const submitting = createMemberMutation.isPending || updateMemberMutation.isPending;
   const queryErrorMessage = membersQuery.error ? getErrorMessage(membersQuery.error) : null;
   const effectiveError = error ?? queryErrorMessage;
@@ -268,9 +288,9 @@ export function useMembers() {
 
   return {
     members,
-    filteredMembers,
     paginatedMembers,
-    loading,
+    isInitialTableLoad,
+    isTableRefetching,
     error: effectiveError,
     fieldErrors,
     search,

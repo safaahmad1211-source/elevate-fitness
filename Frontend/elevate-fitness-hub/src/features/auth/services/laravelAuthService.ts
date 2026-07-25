@@ -1,6 +1,4 @@
-import { apiRequest } from "@/lib/api/apiClient";
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000/api";
+import { laravelAuthedRequest, laravelRequest } from "@/lib/api/laravelClient";
 
 export type LaravelRegisterInput = {
     firstName: string;
@@ -42,23 +40,15 @@ function buildLaravelRegisterBody(input: LaravelRegisterInput) {
     };
 }
 
-function getAuthHeaders() {
-    const token = localStorage.getItem("token") ?? "";
-
-    return {
-        Authorization: `Bearer ${token}`,
-    };
-}
-
 export async function registerWithLaravel(input: LaravelRegisterInput) {
-    return apiRequest<LaravelRegisterResponse>(`${API_BASE_URL}/register`, {
+    return laravelRequest<LaravelRegisterResponse>("/register", {
         method: "POST",
         body: buildLaravelRegisterBody(input),
     });
 }
 
 export async function loginWithLaravel(input: LaravelLoginInput) {
-    return apiRequest<LaravelLoginResponse>(`${API_BASE_URL}/login`, {
+    return laravelRequest<LaravelLoginResponse>("/login", {
         method: "POST",
         body: {
             email: input.email.trim(),
@@ -68,8 +58,27 @@ export async function loginWithLaravel(input: LaravelLoginInput) {
 }
 
 export async function logoutFromLaravel() {
-    return apiRequest(`${API_BASE_URL}/logout`, {
+    return laravelAuthedRequest("/logout", {
         method: "POST",
-        headers: getAuthHeaders(),
+    });
+}
+
+export type LaravelMeResponse = {
+    user: LaravelAuthUser;
+};
+
+export async function fetchCurrentUser(token?: string) {
+    return laravelAuthedRequest<LaravelMeResponse>("/me", {
+        method: "GET",
+        token,
+    });
+}
+
+export async function requestLaravelPasswordReset(email: string) {
+    return laravelRequest<{ message?: string }>("/forgot-password", {
+        method: "POST",
+        body: {
+            email: email.trim(),
+        },
     });
 }

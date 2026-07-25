@@ -1,6 +1,10 @@
-import { apiRequest } from "@/lib/api/apiClient";
-import { env } from "@/lib/env";
-import type { Member, MemberFormData } from "../types/member.types";
+import { laravelAuthedRequest } from "@/lib/api/laravelClient";
+import type {
+  Member,
+  MemberFormData,
+  MembersListQueryParams,
+  MembersListResponse,
+} from "../types/member.types";
 import {
   memberListResponseSchema,
   memberSingleResponseSchema,
@@ -14,8 +18,6 @@ type MemberPayload = {
   gender: string | null;
   status: string;
 };
-
-const MEMBERS_API_URL = `${env.laravelApiBaseUrl.replace(/\/+$/, "")}/members`;
 
 function toNullable(value: string): string | null {
   const trimmed = value.trim();
@@ -33,40 +35,57 @@ function toMemberPayload(formData: MemberFormData): MemberPayload {
   };
 }
 
-export async function getMembers(): Promise<Member[]> {
-  const response = await apiRequest(MEMBERS_API_URL, {
+function buildMembersListPath(params: MembersListQueryParams): string {
+  const searchParams = new URLSearchParams();
+
+  if (params.search?.trim()) {
+    searchParams.set("search", params.search.trim());
+  }
+
+  if (params.status && params.status.toLowerCase() !== "all") {
+    searchParams.set("status", params.status);
+  }
+
+  searchParams.set("page", String(params.page ?? 1));
+  searchParams.set("per_page", String(params.per_page ?? 10));
+
+  const queryString = searchParams.toString();
+  return queryString ? `/members?${queryString}` : "/members";
+}
+
+export async function getMembers(
+  params: MembersListQueryParams
+): Promise<MembersListResponse> {
+  const response = await laravelAuthedRequest(buildMembersListPath(params), {
     method: "GET",
-    schema: memberListResponseSchema,
   });
 
-  return response as Member[];
+  return memberListResponseSchema.parse(response) as MembersListResponse;
 }
 
 export async function createMember(formData: MemberFormData): Promise<Member> {
-  const response = await apiRequest(MEMBERS_API_URL, {
+  const response = await laravelAuthedRequest("/members", {
     method: "POST",
     body: toMemberPayload(formData),
-    schema: memberSingleResponseSchema,
   });
 
-  return response as Member;
+  return memberSingleResponseSchema.parse(response) as Member;
 }
 
 export async function updateMember(
   memberId: number,
   formData: MemberFormData
 ): Promise<Member> {
-  const response = await apiRequest(`${MEMBERS_API_URL}/${memberId}`, {
+  const response = await laravelAuthedRequest(`/members/${memberId}`, {
     method: "PUT",
     body: toMemberPayload(formData),
-    schema: memberSingleResponseSchema,
   });
 
-  return response as Member;
+  return memberSingleResponseSchema.parse(response) as Member;
 }
 
 export async function deleteMember(memberId: number): Promise<void> {
-  await apiRequest(`${MEMBERS_API_URL}/${memberId}`, {
+  await laravelAuthedRequest(`/members/${memberId}`, {
     method: "DELETE",
     expectJson: false,
   });

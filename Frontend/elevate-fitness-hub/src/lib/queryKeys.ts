@@ -8,7 +8,8 @@ export const queryKeys = {
   admin: {
     members: {
       all: ["admin", "members"] as const,
-      list: () => ["admin", "members", "list"] as const,
+      list: (params: { search: string; status: string; page: number; perPage: number }) =>
+        ["admin", "members", "list", params] as const,
     },
   },
   member: {

@@ -16,6 +16,7 @@ export type AuthContextType = {
     token: string | null;
     role: AppRole | null;
     isAuthenticated: boolean;
+    isInitializing: boolean;
     setAuth: (token: string, user: AuthUser) => void;
     clearAuth: () => void;
 };

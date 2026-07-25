@@ -9,7 +9,8 @@ import { useMembers } from "../hooks/useMembers";
 export default function AdminMembers() {
   const {
     paginatedMembers,
-    loading,
+    isInitialTableLoad,
+    isTableRefetching,
     error,
     fieldErrors,
     search,
@@ -42,10 +43,6 @@ export default function AdminMembers() {
     goToNextPage,
     goToPreviousPage,
   } = useMembers();
-
-  if (loading) {
-    return <div className="p-6">Loading members...</div>;
-  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -96,6 +93,8 @@ export default function AdminMembers() {
         deletingMemberId={deletingMemberId}
         onEdit={openEditModal}
         onDelete={openDeleteDialog}
+        isInitialTableLoad={isInitialTableLoad}
+        isTableRefetching={isTableRefetching}
       />
 
       <MemberFormModal

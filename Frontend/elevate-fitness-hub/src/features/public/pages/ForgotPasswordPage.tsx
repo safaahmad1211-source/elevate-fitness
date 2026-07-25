@@ -1,11 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dumbbell, ArrowLeft, Mail, CheckCircle2 } from "lucide-react";
-
-const API_BASE_URL = "http://127.0.0.1:8000/api";
+import { requestLaravelPasswordReset } from "@/features/auth/services/laravelAuthService";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -25,16 +23,11 @@ export default function ForgotPasswordPage() {
     try {
       setLoading(true);
 
-      await axios.post(`${API_BASE_URL}/forgot-password`, {
-        email: email.trim(),
-      });
+      await requestLaravelPasswordReset(email);
 
       setSent(true);
-    } catch (err: any) {
-      const message =
-        err?.response?.data?.message ||
-        err?.response?.data?.error ||
-        "Failed to send reset link";
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to send reset link";
 
       setError(message);
     } finally {

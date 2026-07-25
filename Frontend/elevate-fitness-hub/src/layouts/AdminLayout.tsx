@@ -47,6 +47,11 @@ export default function AdminLayout() {
       icon: <CreditCard className="h-4 w-4" />,
     },
     {
+      label: "Memberships",
+      path: "/admin/memberships",
+      icon: <ClipboardList className="h-4 w-4" />,
+    },
+    {
       label: "Classes",
       path: "/admin/classes",
       icon: <Calendar className="h-4 w-4" />,

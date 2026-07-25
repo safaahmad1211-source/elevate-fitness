@@ -10,8 +10,12 @@ type ProtectedRouteProps = {
 export default function ProtectedRoute({
   allowedRoles,
 }: ProtectedRouteProps) {
-  const { user, token, role, isAuthenticated } = useAuth();
+  const { user, token, role, isAuthenticated, isInitializing } = useAuth();
   const location = useLocation();
+
+  if (isInitializing) {
+    return null;
+  }
 
   if (!isAuthenticated || !token || !user) {
     return <Navigate to="/login" replace state={{ from: location }} />;

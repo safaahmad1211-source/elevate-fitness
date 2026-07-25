@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import type { Member } from "../types/member.types";
 import {
   formatDate,
+  getMemberMembershipStatus,
+  getMembershipStatusClass,
   getStatusClass,
   getInitials,
   toStatusLabel,
@@ -22,6 +24,8 @@ interface MembersTableProps {
   deletingMemberId: number | null;
   onEdit: (member: Member) => void;
   onDelete: (member: Member) => void;
+  isInitialTableLoad?: boolean;
+  isTableRefetching?: boolean;
 }
 
 function getVisiblePages(currentPage: number, totalPages: number): Array<number | "..."> {
@@ -54,6 +58,8 @@ export default function MembersTable({
   deletingMemberId,
   onEdit,
   onDelete,
+  isInitialTableLoad = false,
+  isTableRefetching = false,
 }: MembersTableProps) {
   const firstItemIndex = totalMembers === 0 ? 0 : (currentPage - 1) * pageSize + 1;
   const lastItemIndex = totalMembers === 0 ? 0 : Math.min(currentPage * pageSize, totalMembers);
@@ -61,7 +67,17 @@ export default function MembersTable({
 
   return (
     <div className="glass-card overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
+        {isTableRefetching && (
+          <div
+            className="pointer-events-none absolute inset-0 z-10 flex items-start justify-center bg-background/45 pt-20 backdrop-blur-[1px]"
+            aria-hidden
+          >
+            <span className="rounded-md border border-border/50 bg-background/80 px-3 py-1.5 text-xs text-muted-foreground shadow-sm">
+              Updating…
+            </span>
+          </div>
+        )}
         <table className="w-full text-[15px]">
           <thead>
             <tr className="border-b border-border/50">
@@ -74,6 +90,9 @@ export default function MembersTable({
               </th>
               <th className="text-left p-4 metric-label">Status</th>
               <th className="text-left p-4 metric-label hidden lg:table-cell">
+                Membership
+              </th>
+              <th className="text-left p-4 metric-label hidden lg:table-cell">
                 Birth Date
               </th>
               <th className="text-left p-4 metric-label hidden xl:table-cell">
@@ -84,7 +103,20 @@ export default function MembersTable({
           </thead>
 
           <tbody>
+            {isInitialTableLoad && members.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={8}
+                  className="p-8 text-center text-sm text-muted-foreground"
+                >
+                  Loading members…
+                </td>
+              </tr>
+            ) : (
+              <>
             {members.map((member) => {
+              const membershipStatus = getMemberMembershipStatus(member);
+
               return (
                 <tr
                   key={member.id}
@@ -122,6 +154,20 @@ export default function MembersTable({
                     </span>
                   </td>
 
+                  <td className="p-4 hidden lg:table-cell">
+                    {membershipStatus ? (
+                      <span
+                        className={`text-xs px-2.5 py-1 rounded-full font-medium ${getMembershipStatusClass(
+                          membershipStatus
+                        )}`}
+                      >
+                        {toStatusLabel(membershipStatus)}
+                      </span>
+                    ) : (
+                      <span className="text-sm text-muted-foreground">No membership</span>
+                    )}
+                  </td>
+
                   <td className="p-4 hidden lg:table-cell text-sm text-muted-foreground">
                     {formatDate(member.birth_date)}
                   </td>
@@ -153,15 +199,17 @@ export default function MembersTable({
               );
             })}
 
-            {members.length === 0 && (
+            {members.length === 0 && !isInitialTableLoad && (
               <tr>
                 <td
-                  colSpan={7}
+                  colSpan={8}
                   className="p-8 text-center text-sm text-muted-foreground"
                 >
                   No members found for the current search/filter.
                 </td>
               </tr>
+            )}
+              </>
             )}
           </tbody>
         </table>

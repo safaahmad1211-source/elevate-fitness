@@ -20,20 +20,29 @@ export const memberSchema = z.object({
   birth_date: z.string().nullable(),
   gender: z.string().nullable(),
   status: z.string().nullable(),
+  membership_status: z.string().nullable().optional(),
+  current_membership_status: z.string().nullable().optional(),
+  membership: z
+    .object({
+      id: z.number().optional(),
+      status: z.string().nullable().optional(),
+      name: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   created_at: z.string().optional(),
   updated_at: z.string().optional(),
 });
 
 export type MemberSchemaType = z.infer<typeof memberSchema>;
 
-export const memberListResponseSchema = z
-  .union([
-    z.array(memberSchema),
-    z.object({
-      data: z.array(memberSchema),
-    }),
-  ])
-  .transform((payload) => ("data" in payload ? payload.data : payload));
+export const memberListResponseSchema = z.object({
+  data: z.array(memberSchema),
+  current_page: z.number(),
+  per_page: z.number(),
+  total: z.number(),
+  last_page: z.number(),
+});
 
 export const memberSingleResponseSchema = z
   .union([

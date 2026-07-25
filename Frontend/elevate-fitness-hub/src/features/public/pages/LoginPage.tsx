@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -14,13 +13,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { getRoleRedirect } from "@/lib/auth/redirects";
 import type { AuthUser } from "@/lib/auth/types";
-
-type LoginResponse = {
-  token: string;
-  user: AuthUser;
-};
-
-const API_BASE_URL = "http://127.0.0.1:8000/api";
+import { loginWithLaravel } from "@/features/auth/services/laravelAuthService";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -62,24 +55,25 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const response = await axios.post<LoginResponse>(
-        `${API_BASE_URL}/login`,
-        {
-          email,
-          password,
-        }
-      );
+      const { token, user } = await loginWithLaravel({
+        email,
+        password,
+      });
 
-      const { token, user } = response.data;
+      const authUser = {
+        id: user.id,
+        email: user.email,
+        role: user.role,
+        first_name: user.first_name ?? user.name?.split(" ")[0] ?? "",
+        last_name: user.last_name ?? user.name?.split(" ").slice(1).join(" ") ?? "",
+        avatar_url: user.avatar_url ?? null,
+      };
 
-      setAuth(token, user);
+      setAuth(token, authUser);
 
       navigate(getRoleRedirect(user.role), { replace: true });
-    } catch (err: any) {
-      const message =
-        err?.response?.data?.message ||
-        err?.response?.data?.error ||
-        "Invalid login credentials";
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Invalid login credentials";
 
       setError(message);
     } finally {

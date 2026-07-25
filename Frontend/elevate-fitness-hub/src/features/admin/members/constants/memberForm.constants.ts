@@ -5,7 +5,7 @@ export const memberGenderOptions = [
 
 export const memberStatusOptions = [
   { value: "active", label: "Active" },
-  { value: "expired", label: "Expired" },
+  { value: "inactive", label: "Inactive" },
   { value: "frozen", label: "Frozen" },
   { value: "pending", label: "Pending" },
 ] as const;

@@ -7,16 +7,23 @@ import type {
 export const memberStatusFilters: MemberStatusFilter[] = [
   "All",
   "active",
-  "expired",
+  "inactive",
   "frozen",
   "pending",
 ];
 
 export const statusStyles: Record<MemberStatus, string> = {
   active: "text-success bg-success/10",
+  inactive: "text-muted-foreground bg-secondary",
   expired: "text-destructive bg-destructive/10",
   frozen: "text-warning bg-warning/10",
   pending: "text-info bg-info/10",
+};
+
+export const membershipStatusStyles: Record<string, string> = {
+  active: "text-success bg-success/10",
+  inactive: "text-muted-foreground bg-secondary",
+  frozen: "text-warning bg-warning/10",
 };
 
 export function formatDate(date: string | null | undefined): string {
@@ -53,6 +60,20 @@ export function toStatusLabel(status: string | null | undefined): string {
 export function getStatusClass(status: string | null | undefined): string {
   const normalizedStatus = (status ?? "").toLowerCase() as MemberStatus;
   return statusStyles[normalizedStatus] ?? "text-muted-foreground bg-secondary";
+}
+
+export function getMembershipStatusClass(status: string | null | undefined): string {
+  const normalizedStatus = (status ?? "").toLowerCase();
+  return membershipStatusStyles[normalizedStatus] ?? "text-muted-foreground bg-secondary";
+}
+
+export function getMemberMembershipStatus(member: Member): string | null {
+  return (
+    member.current_membership_status ??
+    member.membership_status ??
+    member.membership?.status ??
+    null
+  );
 }
 
 export function filterMembers(
