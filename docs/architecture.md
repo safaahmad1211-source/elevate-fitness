@@ -73,8 +73,7 @@ See `docs/authentication.md` for the full model. Short version:
 - Supabase client dependency and env fallbacks remain in the frontend while runtime auth is Laravel
 - `Notes/project-info.txt` still describes Supabase as the backend (historical)
 - Frontend still calls `/forgot-password`; that route is **not** present in `Backend/routes/api.php`
-- Empty scaffold directories exist under `Frontend/` beside the real app
-- Dual frontend lockfiles (`package-lock.json` + Bun locks)
+- Dual frontend lockfiles were retired; npm `package-lock.json` is authoritative
 - Desktop-level and nested Git topology is unsafe until an approved monorepo migration
 - Backend stock Laravel GitHub workflows are not product monorepo CI
 - Public UI still brands as “FitForge” in layout chrome

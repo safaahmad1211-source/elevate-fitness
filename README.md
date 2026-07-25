@@ -25,7 +25,7 @@ Authoritative application source for the SPA is only:
 Frontend/elevate-fitness-hub/
 ```
 
-Do not edit empty scaffold folders under `Frontend/app`, `Frontend/features`, `Frontend/hooks`, `Frontend/layouts`, or `Frontend/lib` (empty directory trees; deletion pending approval).
+The real SPA lives only under `Frontend/elevate-fitness-hub/`. Obsolete empty scaffold folders under `Frontend/` were removed during monorepo migration.
 
 ## Directory map
 

@@ -11,7 +11,7 @@ Prefer small, focused changes. Inspect existing patterns before editing. Do not 
 - Authoritative DB schema: `Backend/database/migrations/`
 - Docs: `docs/`
 
-Empty scaffold directories under `Frontend/app`, `Frontend/features`, `Frontend/hooks`, `Frontend/layouts`, and `Frontend/lib` are not the application. Do not add product code there.
+Do not recreate obsolete empty `Frontend/app|features|hooks|layouts|lib` scaffolds; product UI belongs in `Frontend/elevate-fitness-hub/`.
 
 ## Package manager
 

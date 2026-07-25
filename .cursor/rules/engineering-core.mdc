@@ -10,7 +10,7 @@ alwaysApply: true
 - Frontend app: `Frontend/elevate-fitness-hub/` only
 - Backend API: `Backend/`
 - Authoritative migrations: `Backend/database/migrations/`
-- Do not put product code in empty `Frontend/app|features|hooks|layouts|lib` scaffolds
+- Do not recreate obsolete `Frontend/app|features|hooks|layouts|lib` scaffolds
 
 ## Working rules
 
